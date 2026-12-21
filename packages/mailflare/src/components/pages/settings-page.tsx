@@ -89,10 +89,14 @@ export function SettingsPage() {
                     label={t("language.title")}
                     isLabelHidden
                     size="sm"
-                    width={120}
-                    value="en"
-                    onChange={() => {}}
-                    options={[{ value: "en", label: t("language.english") }]}
+                    width={200}
+                    value={settings.locale}
+                    onChange={(value) => updateSettings({ locale: value as Settings["locale"] })}
+                    options={[
+                        { value: "system", label: t("language.auto") },
+                        { value: "en", label: t("language.english") },
+                        { value: "pt-BR", label: t("language.portuguese_br") },
+                    ]}
                 />
             ),
         },

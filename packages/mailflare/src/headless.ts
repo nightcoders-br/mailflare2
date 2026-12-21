@@ -30,3 +30,14 @@ export { StorageKeys } from "./storage/storage";
 export type { AliasSettings, AliasFormat, AliasPrefixFormat } from "./stores/alias-settings-store";
 export { generateAliasAddress, type GenerateAliasOptions } from "@mailflare/worker/alias-address";
 export { EMAIL_RULE_NAME_PREFIX, CLOUDFLARE_API_BASE_URL } from "./const";
+export {
+    detectLocale,
+    resolveLocale,
+    getMessages,
+    messagesByLocale,
+    formatMessage,
+    isLocalePreference,
+} from "./i18n/catalog";
+export type { Locale, LocalePreference } from "./i18n/catalog";
+export { MailflareError, localizeError } from "./i18n/errors";
+export type { Messages } from "./i18n/messages";

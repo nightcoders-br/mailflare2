@@ -7,7 +7,7 @@ import { type ReactNode, useEffect, useRef, useState } from "react";
 
 import { type CloudflareAccess, CloudflareConfigProvider } from "../api/config-context";
 import { QUERY_ROOT } from "../backend/use-mailflare";
-import { IntlProvider, type Messages } from "../i18n";
+import { getMessages, IntlProvider, isLocale, resolveLocale, type Messages } from "../i18n";
 import { StorageProvider } from "../storage/context";
 import type { StorageAdapter } from "../storage/storage";
 import { initAliasSettingsStore, hydrateAliasSettingsStore } from "../stores/alias-settings-store";
@@ -24,8 +24,10 @@ export type MailflareProviderProps = {
     children: ReactNode;
     storageAdapter: StorageAdapter;
     persister: Persister;
-    locale: string;
-    messages: Messages;
+    /** Override the stored / detected locale (tests or embeds). */
+    locale?: string;
+    /** Override the messages for `locale` (tests or embeds). */
+    messages?: Messages;
     apiBaseUrl?: string;
     isExtension?: boolean;
     /** The Worker's origin, when the Worker serves the app (see CloudflareConfig). */
@@ -38,6 +40,32 @@ export type MailflareProviderProps = {
     appVersion?: string;
     sessionStorageAdapter?: StorageAdapter;
 };
+
+/** Resolves the UI language from settings (or Auto → the browser) and keeps `<html lang>` in sync. */
+function AppIntlProvider({
+    locale: localeOverride,
+    messages: messagesOverride,
+    children,
+}: {
+    locale?: string;
+    messages?: Messages;
+    children: ReactNode;
+}) {
+    const preference = useSettingsStore((s) => s.locale);
+    const locale =
+        localeOverride && isLocale(localeOverride) ? localeOverride : resolveLocale(preference);
+    const messages = messagesOverride ?? getMessages(locale);
+
+    useEffect(() => {
+        document.documentElement.lang = locale;
+    }, [locale]);
+
+    return (
+        <IntlProvider locale={locale} messages={messages}>
+            {children}
+        </IntlProvider>
+    );
+}
 
 /** Applies the Mailflare theme, following the user's light/dark/system setting. */
 function ThemeProvider({ children }: { children: ReactNode }) {
@@ -116,7 +144,7 @@ export function MailflareProvider({
                     },
                 }}
             >
-                <IntlProvider locale={locale} messages={messages}>
+                <AppIntlProvider locale={locale} messages={messages}>
                     <CloudflareConfigProvider
                         value={{
                             apiBaseUrl,
@@ -129,7 +157,7 @@ export function MailflareProvider({
                     >
                         <ThemeProvider>{children}</ThemeProvider>
                     </CloudflareConfigProvider>
-                </IntlProvider>
+                </AppIntlProvider>
             </PersistQueryClientProvider>
         </StorageProvider>
     );

@@ -4,10 +4,16 @@ import {
     createBackend,
     normalizeWorkerUrl,
     generateAliasAddress,
+    getMessages,
+    resolveLocale,
+    formatMessage,
+    isLocalePreference,
+    localizeError,
     type Alias,
     type AliasSettings,
+    type LocalePreference,
+    type Messages,
 } from "@mailflare/core/headless";
-import messages from "@mailflare/core/i18n/messages/en.json";
 import { defineBackground } from "wxt/utils/define-background";
 
 import type { ContentScriptAlert } from "../utils/alerts";
@@ -38,13 +44,29 @@ async function ensureContentScript(tabId: number) {
     await chrome.scripting.executeScript({ target: { tabId }, files });
 }
 
+function extensionLanguages() {
+    const languages = [chrome.i18n.getUILanguage(), ...(navigator.languages ?? [])];
+    if (navigator.language) languages.push(navigator.language);
+    return languages.filter(Boolean);
+}
+
+async function loadMessages(): Promise<Messages> {
+    const stored = await chrome.storage.local.get(StorageKeys.Settings);
+    const settings = stored[StorageKeys.Settings] as { locale?: unknown } | undefined;
+    const preference: LocalePreference = isLocalePreference(settings?.locale)
+        ? settings.locale
+        : "system";
+    return getMessages(resolveLocale(preference, extensionLanguages()));
+}
+
 /** The background's texts, from the app's messages ({alias} filled in). */
-function text(key: keyof typeof messages.background, alias = "") {
-    return messages.background[key].replace("{alias}", alias);
+function text(messages: Messages, key: keyof Messages["background"], alias = "") {
+    return formatMessage(messages.background[key], { alias });
 }
 
 async function generateAliasInBackground(hostname: string): Promise<Alias> {
     await migrateStorage();
+    const messages = await loadMessages();
     const storage = await chrome.storage.local.get([
         StorageKeys.ApiToken,
         StorageKeys.WorkerUrl,
@@ -57,10 +79,10 @@ async function generateAliasInBackground(hostname: string): Promise<Alias> {
     const zoneId = storage[StorageKeys.ZoneId] as string | undefined;
     const aliasSettings = storage[StorageKeys.AliasSettings] as AliasSettings | undefined;
 
-    if (!apiToken) throw new Error(text("error_not_logged_in"));
-    if (!aliasSettings?.destination) throw new Error(text("error_no_destination"));
+    if (!apiToken) throw new Error(text(messages, "error_not_logged_in"));
+    if (!aliasSettings?.destination) throw new Error(text(messages, "error_no_destination"));
     if (aliasSettings.format === "custom" || aliasSettings.prefixFormat === "custom") {
-        throw new Error(text("error_custom"));
+        throw new Error(text(messages, "error_custom"));
     }
 
     const backend = createBackend(
@@ -75,7 +97,7 @@ async function generateAliasInBackground(hostname: string): Promise<Alias> {
         domains.find((d) => d.domain === aliasSettings.domain) ??
         domains.find((d) => d.zoneId === zoneId) ??
         domains[0];
-    if (!domain) throw new Error(text("error_invalid_domain"));
+    if (!domain) throw new Error(text(messages, "error_invalid_domain"));
 
     const alias = await backend.createAlias({
         zoneId: domain.zoneId,
@@ -96,6 +118,7 @@ async function generateAliasInBackground(hostname: string): Promise<Alias> {
  * closes the popup.
  */
 async function connectWorkerAccount(workerUrl: string): Promise<string> {
+    const messages = await loadMessages();
     const url = normalizeWorkerUrl(workerUrl);
     const authorize = new URL("/authorize", url);
     authorize.searchParams.set("redirect_uri", chrome.identity.getRedirectURL());
@@ -108,12 +131,12 @@ async function connectWorkerAccount(workerUrl: string): Promise<string> {
     if (!token) {
         throw new Error(
             !result || params.get("error") === "access_denied"
-                ? "Sign-in was cancelled"
-                : "The Worker didn't return a session",
+                ? messages.errors.signin_cancelled
+                : messages.errors.no_session,
         );
     }
     const error = await WorkerBackend.verify(url, token);
-    if (error) throw new Error(error);
+    if (error) throw new Error(localizeError(new Error(error), messages));
 
     await chrome.storage.local.set({ [StorageKeys.ApiToken]: token, [StorageKeys.WorkerUrl]: url });
     const stale: string[] = [StorageKeys.ZoneId, StorageKeys.QueryCache];
@@ -121,9 +144,32 @@ async function connectWorkerAccount(workerUrl: string): Promise<string> {
     return token;
 }
 
+async function syncContextMenu() {
+    const messages = await loadMessages();
+    const title = messages.background.context_menu;
+    try {
+        await chrome.contextMenus.update("mailflare-generate", { title });
+    } catch {
+        chrome.contextMenus.create({
+            title,
+            contexts: ["page", "editable"],
+            // Where the content script runs, which shows the result and copies the alias.
+            documentUrlPatterns: ["https://*/*"],
+            id: "mailflare-generate",
+        });
+    }
+}
+
 export default defineBackground(() => {
     // First start after updating from 1.x (and a no-op afterwards).
     void migrateStorage();
+    void syncContextMenu();
+
+    chrome.storage.onChanged.addListener((changes, area) => {
+        if (area === "local" && changes[StorageKeys.Settings]) {
+            void syncContextMenu();
+        }
+    });
 
     chrome.contextMenus.onClicked.addListener(async (info, tab) => {
         if (info.menuItemId !== "mailflare-generate" || !info.pageUrl) return;
@@ -131,12 +177,17 @@ export default defineBackground(() => {
         const tabId = tab?.id;
         if (tabId === undefined) return;
         const loadingAlertId = Date.now();
+        const messages = await loadMessages();
         // Messages to the page are best effort: the alias is created either way.
         const notify = (message: TabMessage) => sendTabMessage(tabId, message).catch(() => false);
         await ensureContentScript(tabId).catch(() => {});
         await notify({
             command: "showAlert",
-            alert: { id: loadingAlertId, message: text("alert_loading"), isLoading: true },
+            alert: {
+                id: loadingAlertId,
+                message: text(messages, "alert_loading"),
+                isLoading: true,
+            },
         });
 
         try {
@@ -148,7 +199,11 @@ export default defineBackground(() => {
                 alert: {
                     id: Date.now(),
                     type: "success",
-                    message: text(copied ? "alert_created_copied" : "alert_created", alias.address),
+                    message: text(
+                        messages,
+                        copied ? "alert_created_copied" : "alert_created",
+                        alias.address,
+                    ),
                     timeout: 5000,
                 },
             });
@@ -159,7 +214,7 @@ export default defineBackground(() => {
                 alert: {
                     id: Date.now(),
                     type: "error",
-                    message: error instanceof Error ? error.message : String(error),
+                    message: localizeError(error, messages),
                 },
             });
         }
@@ -171,17 +226,20 @@ export default defineBackground(() => {
         // Use the sender's URL, not anything from the message, for the hostname.
         const hostname = sender.url ? new URL(sender.url).hostname : undefined;
         if (!sender.tab || !hostname) {
-            sendResponse({ success: false, message: "Unknown page" });
-            return;
+            void loadMessages().then((messages) =>
+                sendResponse({ success: false, message: messages.errors.unknown_page }),
+            );
+            return true;
         }
         generateAliasInBackground(hostname)
             .then((alias) => sendResponse({ success: true, alias: alias.address }))
-            .catch((error: unknown) =>
+            .catch(async (error: unknown) => {
+                const messages = await loadMessages();
                 sendResponse({
                     success: false,
-                    message: error instanceof Error ? error.message : String(error),
-                }),
-            );
+                    message: localizeError(error, messages),
+                });
+            });
         return true; // Keep the channel open for the async response.
     });
 
@@ -189,27 +247,24 @@ export default defineBackground(() => {
     chrome.runtime.onMessage.addListener((message, sender, sendResponse) => {
         if (message?.command !== "connectWorkerAccount") return;
         if (sender.id !== chrome.runtime.id || sender.tab || typeof message.url !== "string") {
-            sendResponse({ success: false, message: "Not allowed" });
-            return;
+            void loadMessages().then((messages) =>
+                sendResponse({ success: false, message: messages.errors.not_allowed }),
+            );
+            return true;
         }
         connectWorkerAccount(message.url)
             .then((token) => sendResponse({ success: true, token }))
-            .catch((error: unknown) =>
+            .catch(async (error: unknown) => {
+                const messages = await loadMessages();
                 sendResponse({
                     success: false,
-                    message: error instanceof Error ? error.message : String(error),
-                }),
-            );
+                    message: localizeError(error, messages),
+                });
+            });
         return true; // Keep the channel open for the async response.
     });
 
     chrome.runtime.onInstalled.addListener(() => {
-        chrome.contextMenus.create({
-            title: text("context_menu"),
-            contexts: ["page", "editable"],
-            // Where the content script runs, which shows the result and copies the alias.
-            documentUrlPatterns: ["https://*/*"],
-            id: "mailflare-generate",
-        });
+        void syncContextMenu();
     });
 });

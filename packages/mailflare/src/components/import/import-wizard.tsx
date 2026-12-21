@@ -21,6 +21,7 @@ import { useTranslations } from "use-intl";
 import type { ImportedAlias, ImportResult, ImportService } from "../../api/import";
 import { useImport } from "../../api/import";
 import { queryKeys, useMailflare } from "../../backend/use-mailflare";
+import { useErrorMessage } from "../../i18n/use-error-message";
 
 type Step = "service" | "preview" | "target" | "progress" | "summary";
 
@@ -38,6 +39,7 @@ export function ImportWizard({ standalone = true }: { standalone?: boolean }) {
     const tc = useTranslations("common");
     const queryClient = useQueryClient();
     const { backend, domains, destinations } = useMailflare();
+    const errorMessage = useErrorMessage();
     const { progress, fetchAliases, verifyServiceToken, importAliases, abort, reset } = useImport();
 
     const [step, setStep] = useState<Step>("service");
@@ -130,12 +132,23 @@ export function ImportWizard({ standalone = true }: { standalone?: boolean }) {
             backend,
             domainToZoneId,
             targetDestination,
+            (alias, error) =>
+                t("import_failed", { alias: alias.email, error: errorMessage(error) }),
         );
         // The alias list doesn't have them yet.
         await queryClient.invalidateQueries({ queryKey: queryKeys.aliases() });
         setResult(importResult);
         setStep("summary");
-    }, [backend, targetDestination, aliases, selectedEmails, domains.data, importAliases]);
+    }, [
+        backend,
+        targetDestination,
+        aliases,
+        selectedEmails,
+        domains.data,
+        importAliases,
+        t,
+        errorMessage,
+    ]);
 
     const handleStartOver = useCallback(() => {
         reset();

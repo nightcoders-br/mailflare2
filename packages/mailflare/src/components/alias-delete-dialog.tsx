@@ -6,6 +6,7 @@ import { useTranslations } from "use-intl";
 import type { Alias } from "../backend/types";
 import { useMailflare } from "../backend/use-mailflare";
 import { useOnlineStatus } from "../hooks/use-online-status";
+import { useErrorMessage } from "../i18n/use-error-message";
 
 type Props = {
     open: boolean;
@@ -20,6 +21,7 @@ export const AliasDeleteDialog = memo(function AliasDeleteDialog({ open, onClose
     const toast = useToast();
     const { deleteAlias } = useMailflare();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
 
     function handleDelete() {
         if (!alias) return;
@@ -34,7 +36,7 @@ export const AliasDeleteDialog = memo(function AliasDeleteDialog({ open, onClose
                 onClose();
             },
             onError: (error) => {
-                toast({ body: t("error", { error: String(error) }), type: "error" });
+                toast({ body: t("error", { error: errorMessage(error) }), type: "error" });
             },
         });
     }

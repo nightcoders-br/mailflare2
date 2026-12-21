@@ -1,5 +1,6 @@
 import { create } from "zustand";
 
+import { isLocalePreference, type LocalePreference } from "../i18n/catalog";
 import type { StorageAdapter } from "../storage/storage";
 import { StorageKeys } from "../storage/storage";
 
@@ -8,6 +9,7 @@ export type Settings = {
     copyAlias: boolean;
     showCreateButton: boolean;
     theme: "dark" | "light" | "system";
+    locale: LocalePreference;
 };
 
 const defaultSettings: Settings = {
@@ -15,6 +17,7 @@ const defaultSettings: Settings = {
     copyAlias: true,
     showCreateButton: false,
     theme: "system",
+    locale: "system",
 };
 
 export type SettingsState = Settings & {
@@ -39,8 +42,11 @@ export const useSettingsStore = create<SettingsState>((set, get) => ({
 }));
 
 export async function hydrateSettingsStore(adapter: StorageAdapter) {
-    const saved = await adapter.get<Settings>(StorageKeys.Settings);
-    if (saved) {
-        useSettingsStore.setState(saved);
-    }
+    const saved = await adapter.get<Partial<Settings>>(StorageKeys.Settings);
+    if (!saved) return;
+    useSettingsStore.setState({
+        ...defaultSettings,
+        ...saved,
+        locale: isLocalePreference(saved.locale) ? saved.locale : defaultSettings.locale,
+    });
 }

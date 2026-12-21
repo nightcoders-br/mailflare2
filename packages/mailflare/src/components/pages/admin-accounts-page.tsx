@@ -14,12 +14,14 @@ import { useTranslations } from "use-intl";
 import type { AccountUser, AccountUserChanges } from "../../backend/types";
 import { useAccountUsers, useMailflare } from "../../backend/use-mailflare";
 import { useOnlineStatus } from "../../hooks/use-online-status";
+import { useErrorMessage } from "../../i18n/use-error-message";
 import { PageBody, PageHeader } from "./page-header";
 
 export function AdminAccountsPage() {
     const t = useTranslations("users");
     const toast = useToast();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const { account } = useMailflare();
     const { users, updateUser } = useAccountUsers(true);
     const selfId = account.data?.user?.id;
@@ -27,7 +29,7 @@ export function AdminAccountsPage() {
     const change = (user: AccountUser, changes: AccountUserChanges) =>
         updateUser.mutate(
             { id: user.id, changes },
-            { onError: (error) => toast({ body: error.message, type: "error" }) },
+            { onError: (error) => toast({ body: errorMessage(error), type: "error" }) },
         );
 
     return (
@@ -36,7 +38,10 @@ export function AdminAccountsPage() {
             <VStack gap={2}>
                 {users.isPending && <Spinner />}
                 {users.isError && (
-                    <Banner status="error" title={t("error", { error: users.error.message })} />
+                    <Banner
+                        status="error"
+                        title={t("error", { error: errorMessage(users.error) })}
+                    />
                 )}
                 {users.data?.length === 0 && <Text type="supporting">{t("empty")}</Text>}
                 {users.data?.map((user) => (

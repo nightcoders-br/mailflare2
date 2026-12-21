@@ -23,6 +23,7 @@ import { useFormatter, useTranslations } from "use-intl";
 import type { ApiKey } from "../../backend/types";
 import { useApiKeys, useMailflare } from "../../backend/use-mailflare";
 import { useOnlineStatus } from "../../hooks/use-online-status";
+import { useErrorMessage } from "../../i18n/use-error-message";
 import { useAliasSettingsStore } from "../../stores/alias-settings-store";
 import { useAuthStore } from "../../stores/auth-store";
 import { PageBody, PageHeader } from "./page-header";
@@ -49,6 +50,7 @@ export function ApiKeysPage() {
     const toast = useToast();
     const format = useFormatter();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const { apiKeys, deleteApiKey } = useApiKeys();
     const [createOpen, setCreateOpen] = useState(false);
     const [created, setCreated] = useState<{ apiKey: ApiKey; key: string } | null>(null);
@@ -72,7 +74,10 @@ export function ApiKeysPage() {
             <VStack gap={3}>
                 {apiKeys.isPending && <Spinner />}
                 {apiKeys.isError && (
-                    <Banner status="error" title={t("error", { error: apiKeys.error.message })} />
+                    <Banner
+                        status="error"
+                        title={t("error", { error: errorMessage(apiKeys.error) })}
+                    />
                 )}
                 {apiKeys.data?.length === 0 && <Text type="supporting">{t("empty")}</Text>}
                 {apiKeys.data?.map((apiKey) => (
@@ -123,7 +128,7 @@ export function ApiKeysPage() {
                     if (!deleting) return;
                     deleteApiKey.mutate(deleting.id, {
                         onSuccess: () => toast({ body: t("deleted") }),
-                        onError: (error) => toast({ body: error.message, type: "error" }),
+                        onError: (error) => toast({ body: errorMessage(error), type: "error" }),
                     });
                     setDeleting(null);
                 }}
@@ -148,6 +153,7 @@ function CreateKeyDialog({
     const ta = useTranslations("alias_create");
     const toast = useToast();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const { domains, destinations } = useMailflare();
     const { createApiKey } = useApiKeys();
     const confirmed = (destinations.data ?? []).filter((d) => d.verified);
@@ -182,7 +188,7 @@ function CreateKeyDialog({
                     setName("Bitwarden");
                     onCreated(result);
                 },
-                onError: (error) => toast({ body: error.message, type: "error" }),
+                onError: (error) => toast({ body: errorMessage(error), type: "error" }),
             },
         );
     }

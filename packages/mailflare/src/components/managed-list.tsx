@@ -14,6 +14,7 @@ import { TbTrash } from "react-icons/tb";
 import { useTranslations } from "use-intl";
 
 import { useOnlineStatus } from "../hooks/use-online-status";
+import { useErrorMessage } from "../i18n/use-error-message";
 
 export type Item = { id: string; label: string; extra?: ReactNode };
 
@@ -44,9 +45,10 @@ export function ManagedList({
     const tc = useTranslations("common");
     const toast = useToast();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const [value, setValue] = useState("");
 
-    const onError = (error: Error) => toast({ body: error.message, type: "error" });
+    const onError = (error: Error) => toast({ body: errorMessage(error), type: "error" });
 
     function submit(event: FormEvent) {
         event.preventDefault();

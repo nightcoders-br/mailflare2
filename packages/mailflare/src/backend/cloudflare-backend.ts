@@ -11,6 +11,7 @@ import type {
     CloudflareZone,
 } from "../api/cloudflare-types";
 import { EMAIL_RULE_NAME_PREFIX } from "../const";
+import { MailflareError } from "../i18n/errors";
 import type {
     Alias,
     AliasBackend,
@@ -39,7 +40,9 @@ async function request<T>(
         throw error;
     }
     if (!response.success) {
-        throw new Error(response.errors[0]?.message ?? "Unknown Cloudflare API error");
+        throw new Error(
+            response.errors[0]?.message ?? new MailflareError("unknown_cloudflare").message,
+        );
     }
     return response;
 }
@@ -120,7 +123,7 @@ export class CloudflareBackend implements AliasBackend {
         this.firstZone ??= unwrap(this.client.getZones(1)).then((zones) => zones[0]);
         try {
             const zone = await this.firstZone;
-            if (!zone) throw new Error("No zones found for this API token");
+            if (!zone) throw new MailflareError("no_zones");
             return zone.account.id;
         } catch (error) {
             this.firstZone = null; // Retry on the next call.

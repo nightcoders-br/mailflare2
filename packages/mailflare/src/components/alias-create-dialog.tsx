@@ -23,6 +23,7 @@ import { z } from "zod";
 import { useCloudflareConfig } from "../api/config-context";
 import { useMailflare } from "../backend/use-mailflare";
 import { useOnlineStatus } from "../hooks/use-online-status";
+import { useErrorMessage } from "../i18n/use-error-message";
 import {
     useAliasSettingsStore,
     AliasFormats,
@@ -66,6 +67,7 @@ export const AliasCreateDialog = memo(function AliasCreateDialog({ open, onClose
     const t = useTranslations("alias_create");
     const tc = useTranslations("common");
     const toast = useToast();
+    const errorMessage = useErrorMessage();
     const { isExtension } = useCloudflareConfig();
     const { selectedZoneId, zones, domains, destinations, aliases, createAlias } = useMailflare();
     // Aliases can only forward to confirmed mailboxes.
@@ -367,7 +369,10 @@ export const AliasCreateDialog = memo(function AliasCreateDialog({ open, onClose
                     onClose();
                 },
                 onError: (error) => {
-                    toast({ body: t("creation_error", { error: error.message }), type: "error" });
+                    toast({
+                        body: t("creation_error", { error: errorMessage(error) }),
+                        type: "error",
+                    });
                 },
             },
         );

@@ -166,7 +166,9 @@
         "language": {
             "title": "Language",
             "description": "Choose a language for the UI",
-            "english": "🇬🇧 English"
+            "auto": "Auto",
+            "english": "🇬🇧 English",
+            "portuguese_br": "🇧🇷 Português (Brasil)"
         },
         "filter": {
             "title": "Rule Filter",
@@ -275,7 +277,8 @@
         "summary_failed": "{count, plural, one {# alias} other {# aliases}} failed to import.",
         "start_over": "Start Over",
         "only_enabled": "Only enabled aliases",
-        "only_enabled_hint": "Leave out aliases that are turned off at {service}."
+        "only_enabled_hint": "Leave out aliases that are turned off at {service}.",
+        "import_failed": "Failed to import {alias}: {error}"
     },
     "offline": {
         "banner": "You are offline. Viewing cached data. Some actions may not be available."
@@ -373,6 +376,7 @@
             "sessions_description": "Where your account is signed in, including the extension.",
             "this_device": "This device",
             "unknown_device": "Unknown device",
+            "device_on": "on",
             "signed_in_at": "Signed in {date}",
             "sign_out_device": "Sign out",
             "signed_out_device": "Signed out that device",
@@ -432,7 +436,24 @@
             "description": "Signing in with a Cloudflare API token needs access to api.cloudflare.com. Mailflare Workers work without it.",
             "denied": "Access wasn't granted. Allow it here, or in your browser's extension settings.",
             "allow": "Allow access"
-        }
+        },
+        "quick_create_label": "Create MailFlare alias for this site"
+    },
+    "errors": {
+        "worker_https": "The Worker URL must use https",
+        "not_mailflare_worker": "This URL is not a Mailflare Worker",
+        "unsupported_api_version": "Unsupported Worker API version {version}; update the app or the Worker",
+        "unknown_cloudflare": "Unknown Cloudflare API error",
+        "no_zones": "No zones found for this API token",
+        "no_session": "The Worker didn't return a session",
+        "signin_cancelled": "Sign-in was cancelled",
+        "unknown_page": "Unknown page",
+        "not_allowed": "Not allowed",
+        "not_logged_in": "Not logged in",
+        "no_zone": "No zone selected",
+        "manages_domains_elsewhere": "This backend manages domains elsewhere",
+        "no_accounts": "This backend has no accounts",
+        "no_api_keys": "This backend has no API keys"
     },
     "api_keys": {
         "title": "API keys",

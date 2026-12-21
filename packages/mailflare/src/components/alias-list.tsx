@@ -27,6 +27,7 @@ import { useCloudflareConfig } from "../api/config-context";
 import type { Alias } from "../backend/types";
 import { ALL_ZONES, useMailflare } from "../backend/use-mailflare";
 import { useOnlineStatus } from "../hooks/use-online-status";
+import { useErrorMessage } from "../i18n/use-error-message";
 import { useAuthStore } from "../stores/auth-store";
 import { useSettingsStore } from "../stores/settings-store";
 import { useUIStore } from "../stores/ui-store";
@@ -65,6 +66,7 @@ export function AliasList({ hideDomainSelector, onOpenAlias, openAliasId }: Alia
 
     const ruleFilter = useSettingsStore((s) => s.ruleFilter);
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const aliasSearch = useUIStore((s) => s.aliasSearch);
     const setAliasSearch = useUIStore((s) => s.setAliasSearch);
     const selectedAliases = useUIStore((s) => s.selectedAliases);
@@ -452,7 +454,10 @@ export function AliasList({ hideDomainSelector, onOpenAlias, openAliasId }: Alia
                 ))}
 
             {zones.isError && (
-                <Banner status="error" title={t("zones_error", { error: String(zones.error) })} />
+                <Banner
+                    status="error"
+                    title={t("zones_error", { error: errorMessage(zones.error) })}
+                />
             )}
 
             {!!selectedZoneId &&
@@ -461,7 +466,10 @@ export function AliasList({ hideDomainSelector, onOpenAlias, openAliasId }: Alia
                 filteredAliases.length === 0 && <Banner status="info" title={t("no_rules")} />}
 
             {aliases.isError && !zones.isError && (
-                <Banner status="error" title={t("rules_error", { error: String(aliases.error) })} />
+                <Banner
+                    status="error"
+                    title={t("rules_error", { error: errorMessage(aliases.error) })}
+                />
             )}
 
             {/* ALIAS LIST: only the cards in view are rendered */}

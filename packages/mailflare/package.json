@@ -9,7 +9,8 @@
         "./styles": "./src/styles.ts",
         "./const": "./src/const.ts",
         "./storage/keys": "./src/storage/storage.ts",
-        "./i18n/messages/*": "./src/i18n/messages/*"
+        "./i18n/messages/*": "./src/i18n/messages/*",
+        "./i18n/catalog": "./src/i18n/catalog.ts"
     },
     "scripts": {
         "check-types": "tsc --noEmit",

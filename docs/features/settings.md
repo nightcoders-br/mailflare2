@@ -12,7 +12,7 @@ Switch between **Light**, **Dark**, and **Auto** (follows your system).
 
 ## Language
 
-MailFlare is in English for now; more languages will follow.
+Choose **English**, **Português (Brasil)**, or **Auto** (follows your browser: `pt` and `pt-*` use Brazilian Portuguese). The choice stays on this device, like the theme.
 
 ## Rule Filter
 

@@ -7,6 +7,8 @@ import { createAuthClient } from "better-auth/client";
 import { magicLinkClient } from "better-auth/client/plugins";
 import ky, { isHTTPError } from "ky";
 
+import { MailflareError } from "../i18n/errors";
+
 export type AccountClient = ReturnType<typeof createAccountClient>;
 
 /** A client for the Worker's `/api/auth`; `token` signs requests in, if given. */
@@ -57,7 +59,7 @@ export async function signInWith(
             },
         }),
     );
-    if (!token) throw new Error("The Worker didn't return a session");
+    if (!token) throw new MailflareError("no_session");
     return token;
 }
 

@@ -30,7 +30,7 @@ import { PageBody, PageHeader } from "./page-header";
 const MIN_PASSWORD_LENGTH = 8;
 
 /** "Firefox on Windows" from a user agent; good enough to recognize a device. */
-function describeDevice(userAgent: string | null | undefined): string | null {
+function describeDevice(userAgent: string | null | undefined, on: string): string | null {
     if (!userAgent) return null;
     if (!userAgent.includes("Mozilla/")) return userAgent;
     const browser =
@@ -49,7 +49,7 @@ function describeDevice(userAgent: string | null | undefined): string | null {
             ["Mac OS", "macOS"],
             ["Linux", "Linux"],
         ].find(([token]) => userAgent.includes(token!))?.[1] ?? null;
-    return [browser, os].filter(Boolean).join(" on ") || null;
+    return [browser, os].filter(Boolean).join(` ${on} `) || null;
 }
 
 function Section({
@@ -306,7 +306,8 @@ function SessionsSection({
                     <HStack key={session.id} gap={2} align="center">
                         <VStack gap={0.5} style={{ flex: 1, minWidth: 0 }}>
                             <Text maxLines={1}>
-                                {describeDevice(session.userAgent) ?? t("page.unknown_device")}
+                                {describeDevice(session.userAgent, t("page.device_on")) ??
+                                    t("page.unknown_device")}
                             </Text>
                             <Text type="supporting">
                                 {t("page.signed_in_at", {

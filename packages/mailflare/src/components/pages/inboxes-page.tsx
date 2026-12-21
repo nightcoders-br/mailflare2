@@ -8,6 +8,7 @@ import { useTranslations } from "use-intl";
 
 import { useMailflare } from "../../backend/use-mailflare";
 import { useOnlineStatus } from "../../hooks/use-online-status";
+import { useErrorMessage } from "../../i18n/use-error-message";
 import { type Item, ManagedList } from "../managed-list";
 import { PageBody, PageHeader } from "./page-header";
 
@@ -16,9 +17,10 @@ export function InboxesPage() {
     const tn = useTranslations("nav");
     const toast = useToast();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const { account, destinations, addDestination, removeDestination, resendConfirmation } =
         useMailflare();
-    const onError = (error: Error) => toast({ body: error.message, type: "error" });
+    const onError = (error: Error) => toast({ body: errorMessage(error), type: "error" });
     // Accounts confirm new mailboxes by email; the admin token's are trusted.
     const isAccount = !!account.data?.user;
     const limits = account.data?.limits;

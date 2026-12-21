@@ -1,6 +1,8 @@
 import { isHTTPError } from "ky";
 import { useTranslations } from "use-intl";
 
+import { useErrorMessage } from "../i18n/use-error-message";
+
 /** Error codes better-auth uses in redirects (`?error=`) after a bad link. */
 const LINK_ERRORS = new Set([
     "INVALID_TOKEN",
@@ -15,6 +17,7 @@ export const isLinkError = (code: string) => LINK_ERRORS.has(code.toUpperCase())
 /** Turns failed account calls (better-auth client results, ky errors) into readable text. */
 export function useAccountErrorMessage() {
     const t = useTranslations("account");
+    const errorMessage = useErrorMessage();
 
     return (error: unknown, email = ""): string => {
         const { code, status, message } = (error ?? {}) as {
@@ -27,6 +30,6 @@ export function useAccountErrorMessage() {
         if (code === "INVALID_EMAIL_OR_PASSWORD") return t("errors.wrong_password");
         if (code === "EMAIL_NOT_VERIFIED") return t("verify_email_first", { email });
         if (code && isLinkError(code)) return t("errors.link_invalid");
-        return t("errors.generic", { error: message || String(error) });
+        return t("errors.generic", { error: errorMessage(error) || message || String(error) });
     };
 }

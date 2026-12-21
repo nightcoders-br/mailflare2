@@ -7,7 +7,6 @@ import {
     type CloudflareAccess,
     useUIStore,
 } from "@mailflare/core";
-import messages from "@mailflare/core/i18n/messages/en.json";
 import React from "react";
 import ReactDOM from "react-dom/client";
 
@@ -16,8 +15,6 @@ import { migrateStorage } from "../../utils/migrate-storage";
 const storageAdapter = new ExtensionStorageAdapter();
 const sessionStorageAdapter = new SessionStorageAdapter();
 const persister = createPersister(storageAdapter);
-// Only English messages exist; format dates and numbers to match them.
-const locale = "en";
 
 type ConnectResponse = { success: true; token: string } | { success: false; message: string };
 
@@ -58,8 +55,6 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
         <MailflareProvider
             storageAdapter={storageAdapter}
             persister={persister}
-            locale={locale}
-            messages={messages}
             isExtension={true}
             connectWorkerAccount={connectWorkerAccount}
             cloudflareAccess={cloudflareAccess}

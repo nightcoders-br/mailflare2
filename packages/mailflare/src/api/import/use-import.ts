@@ -71,6 +71,7 @@ export function useImport() {
             backend: AliasBackend,
             domainToZoneId: Record<string, string>,
             destination: string,
+            formatError?: (alias: ImportedAlias, error: unknown) => string,
         ): Promise<ImportResult> => {
             abortRef.current = false;
             const result: ImportResult = { imported: 0, skipped: 0, failed: 0, errors: [] };
@@ -110,7 +111,9 @@ export function useImport() {
                     result.imported++;
                 } catch (error) {
                     result.failed++;
-                    const msg = `Failed to import ${alias.email}: ${String(error)}`;
+                    const msg =
+                        formatError?.(alias, error) ??
+                        `Failed to import ${alias.email}: ${String(error)}`;
                     result.errors.push(msg);
                     setProgress((p) => ({
                         ...p,

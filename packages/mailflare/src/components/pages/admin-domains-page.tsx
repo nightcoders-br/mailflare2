@@ -7,6 +7,7 @@ import { useTranslations } from "use-intl";
 
 import { useMailflare } from "../../backend/use-mailflare";
 import { useOnlineStatus } from "../../hooks/use-online-status";
+import { useErrorMessage } from "../../i18n/use-error-message";
 import { type Item, ManagedList } from "../managed-list";
 import { PageBody, PageHeader } from "./page-header";
 
@@ -15,8 +16,9 @@ export function AdminDomainsPage() {
     const tn = useTranslations("nav");
     const toast = useToast();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const { zones, addDomain, removeDomain, setDomainShared } = useMailflare();
-    const onError = (error: Error) => toast({ body: error.message, type: "error" });
+    const onError = (error: Error) => toast({ body: errorMessage(error), type: "error" });
 
     const items: Item[] = (zones.data ?? []).map((zone) => ({
         id: zone.id,

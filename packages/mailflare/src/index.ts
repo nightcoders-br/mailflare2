@@ -110,8 +110,18 @@ export { sort } from "./utils/sort";
 export { useOnlineStatus } from "./hooks/use-online-status";
 
 // i18n
-export { IntlProvider, useTranslations, useLocale, useIntlConfig } from "./i18n";
-export type { Messages } from "./i18n";
+export {
+    IntlProvider,
+    useTranslations,
+    useLocale,
+    useIntlConfig,
+    detectLocale,
+    resolveLocale,
+    getMessages,
+    messagesByLocale,
+    formatMessage,
+} from "./i18n";
+export type { Messages, Locale, LocalePreference } from "./i18n";
 
 // Constants
 export {

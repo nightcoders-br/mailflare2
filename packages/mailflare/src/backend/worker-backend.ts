@@ -4,6 +4,7 @@
 import type * as Api from "@mailflare/worker/api";
 import ky, { isHTTPError, type KyInstance } from "ky";
 
+import { MailflareError } from "../i18n/errors";
 import type {
     Account,
     AccountUser,
@@ -47,7 +48,7 @@ export function normalizeWorkerUrl(input: string): string {
     const url = new URL(hasScheme ? trimmed : `${scheme}://${trimmed}`);
     const isLocal = url.hostname === "localhost" || url.hostname === "127.0.0.1";
     if (url.protocol !== "https:" && !(url.protocol === "http:" && isLocal)) {
-        throw new Error("The Worker URL must use https");
+        throw new MailflareError("worker_https");
     }
     return url.origin;
 }
@@ -170,9 +171,12 @@ export class WorkerBackend implements AliasBackend {
             const info = await ky
                 .get(`${base}/api/info`, { retry: 0 })
                 .json<Partial<Api.ApiInfo>>();
-            if (info.name !== "mailflare") return "This URL is not a Mailflare Worker";
+            if (info.name !== "mailflare")
+                return new MailflareError("not_mailflare_worker").message;
             if (info.apiVersion !== SUPPORTED_API_VERSION) {
-                return `Unsupported Worker API version ${info.apiVersion}; update the app or the Worker`;
+                return new MailflareError("unsupported_api_version", {
+                    version: String(info.apiVersion),
+                }).message;
             }
             await call(new WorkerBackend(base, token).http.get("me").json<Api.Me>());
             return null;

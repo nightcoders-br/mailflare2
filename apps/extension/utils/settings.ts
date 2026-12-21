@@ -7,6 +7,7 @@ export type ContentSettings = {
     showCreateButton?: boolean;
     copyAlias?: boolean;
     theme?: "light" | "dark" | "system";
+    locale?: "system" | "en" | "pt-BR";
 };
 
 /** Calls `onChange` with the current settings, then again whenever they change. */

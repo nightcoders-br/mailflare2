@@ -20,6 +20,7 @@ import type { BackendKind, Connection } from "../backend/types";
 import { normalizeWorkerUrl } from "../backend/worker-backend";
 import { GITHUB_LINK } from "../const";
 import { useOnlineStatus } from "../hooks/use-online-status";
+import { useErrorMessage } from "../i18n/use-error-message";
 import { useAuthStore } from "../stores/auth-store";
 
 const TOKEN_PERMISSIONS = [
@@ -53,6 +54,7 @@ function CloudflareLogin() {
     const t = useTranslations("login");
     const toast = useToast();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const { isPending, mutate } = useConnect();
 
     const schema = z.object({ token: z.string().trim().min(1, t("token_required")) });
@@ -73,7 +75,7 @@ function CloudflareLogin() {
                     {
                         onError: (error) =>
                             toast({
-                                body: t("login_error", { error: error.message }),
+                                body: t("login_error", { error: errorMessage(error) }),
                                 type: "error",
                             }),
                     },
@@ -157,6 +159,7 @@ export function WorkerLogin({ lockedUrl }: { lockedUrl?: string } = {}) {
     const t = useTranslations("login");
     const toast = useToast();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const { isPending, mutate } = useConnect();
     const { connectWorkerAccount } = useCloudflareConfig();
     const [connectingAccount, setConnectingAccount] = useState(false);
@@ -187,7 +190,7 @@ export function WorkerLogin({ lockedUrl }: { lockedUrl?: string } = {}) {
     });
 
     const onError = (error: Error) =>
-        toast({ body: t("worker_error", { error: error.message }), type: "error" });
+        toast({ body: t("worker_error", { error: errorMessage(error) }), type: "error" });
 
     /** Signs in with an account through the Worker's own app (the extension). */
     async function signInWithAccount() {

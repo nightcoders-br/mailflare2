@@ -5,6 +5,8 @@
 // Everything lives in a closed shadow root so page styles cannot leak in (and
 // ours cannot leak out), and page scripts cannot reach in to click it.
 
+import { getMessages, isLocalePreference, resolveLocale } from "@mailflare/core/i18n/catalog";
+
 import { colorScheme, type ContentSettings, watchSettings } from "./settings";
 
 export type GenerateAliasResponse =
@@ -26,7 +28,12 @@ const ICONS: Record<ButtonState, string> = {
     error: '<path d="M12 9v4"/><path d="M10.363 3.591l-8.106 13.534a1.914 1.914 0 0 0 1.636 2.871h16.214a1.914 1.914 0 0 0 1.636 -2.87l-8.106 -13.536a1.914 1.914 0 0 0 -3.274 0"/><path d="M12 16h.01"/>',
 };
 
-const LABEL = "Create MailFlare alias for this site";
+function quickCreateLabel(settings: ContentSettings) {
+    const preference = isLocalePreference(settings.locale) ? settings.locale : "system";
+    const languages = [...(navigator.languages ?? [])];
+    if (navigator.language) languages.push(navigator.language);
+    return getMessages(resolveLocale(preference, languages)).extension.quick_create_label;
+}
 
 /** The host element's own styles, all set as important. */
 const HOST_STYLES: Record<string, string> = {
@@ -88,6 +95,7 @@ export function initQuickCreate(options: {
     let state: ButtonState = "idle";
     let resetTimer: ReturnType<typeof setTimeout> | undefined;
     let frame = 0;
+    let label = quickCreateLabel(settings);
 
     const host = document.createElement("mailflare-quick-create");
     // Important inline styles beat page CSS targeting the host element, even
@@ -101,15 +109,15 @@ export function initQuickCreate(options: {
     style.textContent = STYLES;
     const button = document.createElement("button");
     button.type = "button";
-    button.setAttribute("aria-label", LABEL);
-    button.title = LABEL;
+    button.setAttribute("aria-label", label);
+    button.title = label;
     shadow.append(style, button);
     setState("idle");
 
     function setState(next: ButtonState, message?: string) {
         state = next;
         button.dataset.state = next;
-        button.title = message ?? LABEL;
+        button.title = message ?? label;
         button.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[next]}</svg>`;
     }
 
@@ -217,6 +225,9 @@ export function initQuickCreate(options: {
     function applySettings(next: ContentSettings) {
         const wasEnabled = !!settings.showCreateButton;
         settings = next;
+        label = quickCreateLabel(settings);
+        button.setAttribute("aria-label", label);
+        if (state === "idle") button.title = label;
         if (settings.showCreateButton && !wasEnabled) enable();
         else if (!settings.showCreateButton && wasEnabled) disable();
         applyTheme();

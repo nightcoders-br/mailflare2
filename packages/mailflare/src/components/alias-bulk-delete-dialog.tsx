@@ -6,8 +6,9 @@ import { useTranslations } from "use-intl";
 import type { Alias } from "../backend/types";
 import { useMailflare } from "../backend/use-mailflare";
 import { useOnlineStatus } from "../hooks/use-online-status";
+import { useErrorMessage } from "../i18n/use-error-message";
 import { useUIStore } from "../stores/ui-store";
-import { errorText, settleAll } from "../utils/settle";
+import { settleAll } from "../utils/settle";
 
 type Props = {
     open: boolean;
@@ -27,6 +28,7 @@ export const AliasBulkDeleteDialog = memo(function AliasBulkDeleteDialog({
     const toast = useToast();
     const { deleteAlias } = useMailflare();
     const { isOnline } = useOnlineStatus();
+    const errorMessage = useErrorMessage();
     const setSelectedAliases = useUIStore((s) => s.setSelectedAliases);
     const [isSubmitting, setIsSubmitting] = useState(false);
 
@@ -52,7 +54,7 @@ export const AliasBulkDeleteDialog = memo(function AliasBulkDeleteDialog({
             body: t("partial", {
                 failed: failed.length,
                 total: selectedAliases.length,
-                error: errorText(firstError),
+                error: errorMessage(firstError),
             }),
             type: "error",
         });

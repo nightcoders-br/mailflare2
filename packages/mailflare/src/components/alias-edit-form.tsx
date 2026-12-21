@@ -13,6 +13,7 @@ import { z } from "zod";
 
 import type { Alias } from "../backend/types";
 import { useMailflare } from "../backend/use-mailflare";
+import { useErrorMessage } from "../i18n/use-error-message";
 
 const editSchema = z.object({
     description: z.string(),
@@ -26,6 +27,7 @@ export type AliasEditValues = z.infer<typeof editSchema>;
 export function useAliasEditForm(alias: Alias | null, active: boolean, onSaved: () => void) {
     const t = useTranslations("alias_edit");
     const toast = useToast();
+    const errorMessage = useErrorMessage();
     const { destinations, updateAlias } = useMailflare();
 
     const form = useForm<AliasEditValues>({
@@ -63,7 +65,7 @@ export function useAliasEditForm(alias: Alias | null, active: boolean, onSaved: 
                     onSaved();
                 },
                 onError: (error) => {
-                    toast({ body: t("error", { error: String(error) }), type: "error" });
+                    toast({ body: t("error", { error: errorMessage(error) }), type: "error" });
                 },
             },
         );

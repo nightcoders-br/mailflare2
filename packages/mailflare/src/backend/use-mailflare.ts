@@ -1,6 +1,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { useCloudflareConfig } from "../api/config-context";
+import { MailflareError } from "../i18n/errors";
 import { getConnection, useAuthStore } from "../stores/auth-store";
 import { createBackend } from "./create-backend";
 import type {
@@ -88,12 +89,12 @@ const listOptions = {
 } as const;
 
 function requireBackend(backend: AliasBackend | null): AliasBackend {
-    if (!backend) throw new Error("Not logged in");
+    if (!backend) throw new MailflareError("not_logged_in");
     return backend;
 }
 
 function requireZone(zoneId: string | null): string {
-    if (!zoneId || zoneId === ALL_ZONES) throw new Error("No zone selected");
+    if (!zoneId || zoneId === ALL_ZONES) throw new MailflareError("no_zone");
     return zoneId;
 }
 
@@ -121,7 +122,7 @@ export function useMailflare() {
     const enabled = !!backend;
     const management = () => {
         const manager = requireBackend(backend).management;
-        if (!manager) throw new Error("This backend manages domains elsewhere");
+        if (!manager) throw new MailflareError("manages_domains_elsewhere");
         return manager;
     };
 
@@ -278,7 +279,7 @@ export function useAccountUsers(enabled: boolean) {
     const users = useQuery({
         queryKey: queryKeys.users(),
         queryFn: () => {
-            if (!management) throw new Error("This backend has no accounts");
+            if (!management) throw new MailflareError("no_accounts");
             return management.listUsers();
         },
         enabled: enabled && !!management,
@@ -287,7 +288,7 @@ export function useAccountUsers(enabled: boolean) {
 
     const updateUser = useMutation({
         mutationFn: ({ id, changes }: { id: string; changes: AccountUserChanges }) => {
-            if (!management) throw new Error("This backend has no accounts");
+            if (!management) throw new MailflareError("no_accounts");
             return management.updateUser(id, changes);
         },
         onSuccess: () => queryClient.invalidateQueries({ queryKey: queryKeys.users() }),
@@ -302,7 +303,7 @@ export function useApiKeys() {
     const queryClient = useQueryClient();
     const management = backend?.management;
     const require = () => {
-        if (!management) throw new Error("This backend has no API keys");
+        if (!management) throw new MailflareError("no_api_keys");
         return management;
     };
     const invalidate = () => queryClient.invalidateQueries({ queryKey: queryKeys.apiKeys() });

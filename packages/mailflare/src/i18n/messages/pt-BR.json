@@ -1,0 +1,490 @@
+{
+    "common": {
+        "on": "Ligado",
+        "off": "Desligado",
+        "no": "Não",
+        "yes": "Sim",
+        "open": "Abrir",
+        "save": "Salvar",
+        "error": "Erro",
+        "success": "Sucesso",
+        "create": "Criar",
+        "edit": "Editar",
+        "delete": "Excluir",
+        "enabled": "Ativado",
+        "disabled": "Desativado",
+        "refresh": "Atualizar",
+        "close": "Fechar",
+        "offline": "É necessário estar conectado à internet"
+    },
+    "alias_card": {
+        "description_placeholder": "(sem descrição)",
+        "copy": "Copiar para a área de transferência",
+        "copy_success": "Alias copiado para a área de transferência!",
+        "edit": "Editar alias",
+        "delete": "Excluir alias"
+    },
+    "alias_badge": {
+        "invalid": "Inválido",
+        "external": "Externo",
+        "disabled": "Desativado"
+    },
+    "alias_list": {
+        "domain_placeholder": "Selecionar domínio",
+        "select": "Selecionar",
+        "stop_select": "Parar seleção",
+        "search": "Mostrar busca",
+        "stop_search": "Ocultar busca",
+        "create": "Criar alias",
+        "refresh": "Atualizar dados",
+        "search_placeholder": "Buscar seus aliases...",
+        "email_routing_not_enabled": "O Email Routing está desativado ou mal configurado neste domínio.",
+        "email_routing_dashboard": "Ver no painel da Cloudflare",
+        "no_zones": "Nenhum domínio nesta conta Cloudflare ou neste Token da API.",
+        "zones_error": "Algo deu errado ao carregar seus domínios: {error}",
+        "no_rules": "Não há aliases para este domínio ou para este filtro.",
+        "rules_error": "Algo deu errado ao carregar seus aliases: {error}",
+        "no_worker_domains": "Adicione os domínios em que o seu Worker recebe e-mails para começar a criar aliases.",
+        "add_domain": "Adicionar domínio",
+        "no_shared_domains": "Ainda não há domínios para criar aliases. Peça ao admin deste Worker para compartilhar um.",
+        "count": "{count, plural, one {# alias} other {# aliases}}",
+        "done_select": "Concluir",
+        "all_domains": "Todos os domínios"
+    },
+    "alias_create": {
+        "title": "Criar alias",
+        "domain": "Domínio",
+        "alias_format": "Formato do alias",
+        "format_characters": "Caracteres aleatórios",
+        "format_words": "Palavras aleatórias",
+        "format_domain": "Domínio do site",
+        "format_custom": "Personalizado",
+        "number_of_chars": "Número de caracteres",
+        "number_of_words": "Número de palavras",
+        "custom_alias": "Alias personalizado",
+        "description": "Descrição",
+        "description_placeholder": "Descrição opcional...",
+        "prefix": "Prefixo",
+        "prefix_none": "Nenhum",
+        "prefix_domain_without_ext": "Domínio sem TLD",
+        "prefix_domain_with_ext": "Domínio com TLD",
+        "prefix_full_domain": "Domínio completo",
+        "prefix_custom": "Prefixo personalizado",
+        "prefix_custom_label": "Prefixo personalizado",
+        "destination": "Destino",
+        "generated_alias": "Alias gerado",
+        "generated_alias_unavailable": "Indisponível",
+        "regenerate": "Gerar de novo",
+        "alias_already_exists": "Este alias já existe",
+        "save_settings": "Salvar como padrão",
+        "created_success": "Alias criado com sucesso!",
+        "created_and_copied": "Alias criado e copiado para a área de transferência!",
+        "creation_error": "Não foi possível criar o alias: {error}",
+        "domain_not_found": "Domínio não encontrado",
+        "invalid_domain": "Selecione um domínio válido",
+        "invalid_format": "Selecione um formato válido",
+        "invalid_length": "O tamanho deve estar entre 3 e 25",
+        "invalid_word_count": "A quantidade de palavras deve estar entre 1 e 5",
+        "invalid_custom_alias": "Use letras, números, pontos, underscores e hífens, começando e terminando com letra ou número",
+        "invalid_custom_prefix": "Use letras, números, pontos, underscores e hífens",
+        "invalid_destination": "Selecione um destino válido",
+        "description_too_long": "A descrição deve ter menos de 500 caracteres"
+    },
+    "alias_edit": {
+        "title": "Editar alias",
+        "alias": "Alias",
+        "save": "Salvar",
+        "success": "Alias atualizado com sucesso!",
+        "error": "Não foi possível atualizar o alias: {error}",
+        "not_found": "Alias não encontrado"
+    },
+    "alias_delete": {
+        "title": "Excluir alias",
+        "question_1": "Tem certeza de que deseja excluir",
+        "question_2": "Esta ação não pode ser desfeita.",
+        "success": "Alias excluído com sucesso!",
+        "error": "Não foi possível excluir o alias: {error}"
+    },
+    "alias_bulk_edit": {
+        "title": "Editar aliases selecionados",
+        "keep_destinations": "Manter os destinos atuais",
+        "success": "Aliases selecionados atualizados com sucesso!",
+        "enabled_keep": "Manter ativado ou desativado",
+        "enabled_on": "Ativar todos",
+        "enabled_off": "Desativar todos",
+        "partial": "{failed} de {total} aliases não puderam ser alterados e continuam selecionados: {error}"
+    },
+    "alias_bulk_delete": {
+        "title": "Excluir aliases selecionados",
+        "question": "Tem certeza de que deseja excluir {count} aliases?",
+        "success": "Aliases selecionados excluídos com sucesso!",
+        "partial": "{failed} de {total} aliases não puderam ser excluídos e continuam selecionados: {error}"
+    },
+    "login": {
+        "mode_label": "Tipo de conexão",
+        "mode_cloudflare": "API da Cloudflare",
+        "mode_worker": "Mailflare Worker",
+        "login_error": "Não foi possível verificar o Token: {error}",
+        "token_label": "Token da API da Cloudflare",
+        "token_placeholder": "Cole aqui o Token da API da Cloudflare",
+        "save_token": "Salvar Token",
+        "offline_login": "Não é possível verificar o Token sem conexão",
+        "instructions": {
+            "title": "Instruções",
+            "step_1": "Abra https://dash.cloudflare.com/profile/api-tokens",
+            "step_2": "Clique em \"Create Token\" e selecione \"Create Custom Token\"",
+            "step_3": "Escolha um nome, como \"Email Extension\"",
+            "step_4": "Configure as seguintes permissões:",
+            "step_5": "Defina \"Account Resources\" para a sua conta",
+            "step_6": "Defina \"Zone Resources\" como \"All zones\" ou selecione a zona que deseja usar",
+            "step_7": "Configure \"Client IP Address Filtering\" e \"TTL\" se quiser",
+            "step_8": "Clique em \"Continue to summary\" e depois em \"Create token\"",
+            "step_9": "Cole o Token gerado acima"
+        },
+        "token_required": "Informe um Token",
+        "worker_url_label": "URL do Worker",
+        "worker_url_placeholder": "mailflare.your-name.workers.dev",
+        "worker_url_invalid": "Informe a URL https do seu Worker",
+        "worker_token_label": "Token de admin",
+        "worker_token_placeholder": "O ADMIN_TOKEN definido na implantação",
+        "worker_error": "Não foi possível conectar: {error}",
+        "connect": "Conectar",
+        "worker_intro": "O modo Worker guarda seus aliases no seu próprio Cloudflare Worker, em vez das regras de Email Routing, então não há o limite de 200 aliases por domínio.",
+        "worker_guide": "Como configurar um Worker",
+        "worker_account": "Entrar com uma conta",
+        "worker_account_hint": "Abre a página de login do seu Worker."
+    },
+    "settings": {
+        "title": "Configurações",
+        "theme": {
+            "title": "Tema",
+            "description": "Alternar entre os modos de tema",
+            "light": "Claro",
+            "dark": "Escuro",
+            "auto": "Automático"
+        },
+        "language": {
+            "title": "Idioma",
+            "description": "Escolha o idioma da interface",
+            "auto": "Automático",
+            "english": "🇬🇧 English",
+            "portuguese_br": "🇧🇷 Português (Brasil)"
+        },
+        "filter": {
+            "title": "Filtro de regras",
+            "description": "Mostrar apenas regras de e-mail criadas por esta extensão"
+        },
+        "copy": {
+            "title": "Copiar alias",
+            "description": "Copiar o alias para a área de transferência depois de criá-lo"
+        },
+        "quick_create": {
+            "title": "Botão de criação rápida",
+            "description": "Mostrar um botão nos campos de e-mail para criar rapidamente um alias para o site atual"
+        },
+        "logout": {
+            "title": "Sair",
+            "description": "Remover seu Token e seus dados deste dispositivo",
+            "action": "Sair",
+            "success": "Até logo",
+            "failed": "Não foi possível falar com o Worker para encerrar a sessão. Tente de novo quando estiver online.",
+            "dialog": {
+                "title": "Sair",
+                "description": "Deseja sair? Seu Token, os dados em cache e os padrões de alias serão removidos deste dispositivo; configurações do app, como o tema, permanecem. Seus aliases continuam funcionando."
+            }
+        },
+        "info": "Informações",
+        "docs": {
+            "title": "Documentação da Cloudflare",
+            "description": "Para mais informações sobre o Email Routing"
+        },
+        "import": {
+            "title": "Importar aliases",
+            "description": "Importar aliases de outros serviços de alias de e-mail",
+            "action": "Importar"
+        },
+        "refresh": {
+            "title": "Atualizar dados",
+            "description": "Atualizar domínios e destinos de e-mail da Cloudflare",
+            "success": "Atualizado com sucesso",
+            "action": "Atualizar"
+        },
+        "manage_domains": {
+            "title": "Domínios e destinos",
+            "description": "Domínios e caixas de e-mail usados pelo seu Worker"
+        },
+        "accounts": {
+            "title": "Contas",
+            "description": "Pessoas com conta neste Worker"
+        },
+        "worker": {
+            "title": "Domínios, caixas de entrada e conta",
+            "description": "Gerenciados no app do seu Worker.",
+            "action": "Abrir"
+        },
+        "admin": {
+            "title": "Admin",
+            "description": "Domínios e contas deste Worker"
+        },
+        "api_keys": {
+            "description": "Para gerenciadores de senha como o Bitwarden",
+            "action": "Gerenciar"
+        }
+    },
+    "background": {
+        "error_not_logged_in": "Você não está conectado ao MailFlare",
+        "error_no_destination": "Nenhum destino configurado no MailFlare",
+        "error_custom": "Não é possível gerar um alias com formato personalizado em segundo plano",
+        "error_invalid_domain": "O domínio selecionado não é válido",
+        "alert_loading": "Criando um novo alias...",
+        "alert_created": "Alias criado: {alias}",
+        "context_menu": "Gerar e copiar um novo alias do MailFlare",
+        "alert_created_copied": "Alias criado e copiado: {alias}"
+    },
+    "import": {
+        "title": "Importar aliases",
+        "page_description": "Traga seus aliases do addy.io ou do SimpleLogin. Eles mantêm os endereços, então precisam estar em domínios gerenciados pelo Mailflare.",
+        "steps": {
+            "service": "Serviço",
+            "preview": "Selecionar",
+            "target": "Destino",
+            "import": "Importar"
+        },
+        "select_service": "Selecione o serviço de onde importar os aliases:",
+        "enter_token": "Informe o Token da API do serviço selecionado:",
+        "token_placeholder": "Cole aqui o seu Token da API",
+        "invalid_token": "Token da API inválido. Verifique e tente de novo.",
+        "no_aliases_found": "Nenhum alias encontrado nesta conta.",
+        "fetch_error": "Não foi possível buscar os aliases. Tente de novo.",
+        "verify_and_fetch": "Verificar e buscar aliases",
+        "fetched_count": "Encontrado {count, plural, one {# alias} other {# aliases}}",
+        "select_all": "Selecionar todos",
+        "deselect_all": "Desmarcar todos",
+        "non_matching_zones": "{count, plural, one {# alias está} other {# aliases estão}} em domínios em que o Mailflare não pode criar aliases e não podem ser importados.",
+        "back": "Voltar",
+        "next": "Avançar",
+        "select_destination": "Selecione o destino de encaminhamento para todos os aliases importados:",
+        "destination_placeholder": "Selecionar destino",
+        "will_import_total": "{count, plural, one {# alias} other {# aliases}} será importado nas suas zonas.",
+        "rule_limit_warning": "A Cloudflare tem um limite padrão de 200 regras de Email Routing por zona. As zonas a seguir excedem esse limite: {domains}. Algumas importações podem falhar.",
+        "start_import": "Iniciar importação",
+        "importing": "Importando aliases...",
+        "progress_count": "{completed} de {total} processados",
+        "failed_count": "{count, plural, one {# falhou} other {# falharam}}",
+        "abort": "Abortar",
+        "imported_count": "{count, plural, one {# alias importado} other {# aliases importados}} com sucesso.",
+        "skipped_count": "{count, plural, one {# alias ignorado} other {# aliases ignorados}} (domínio diferente).",
+        "summary_failed": "{count, plural, one {# alias falhou} other {# aliases falharam}} na importação.",
+        "start_over": "Começar de novo",
+        "only_enabled": "Somente aliases ativados",
+        "only_enabled_hint": "Deixar de fora os aliases que estão desligados no {service}.",
+        "import_failed": "Não foi possível importar {alias}: {error}"
+    },
+    "offline": {
+        "banner": "Você está offline. Exibindo dados em cache. Algumas ações podem não estar disponíveis."
+    },
+    "manage_domains": {
+        "title": "Domínios e destinos",
+        "domains": "Domínios",
+        "domains_description": "Na Cloudflare, defina o catch-all de Email Routing de cada domínio como \"Send to a Worker\" e escolha o seu Mailflare Worker.",
+        "domain_input": "Domínio",
+        "destinations": "Destinos",
+        "destinations_description": "Caixas de e-mail para as quais seus aliases encaminham. Cada uma precisa ser um endereço de destino verificado no Cloudflare Email Routing.",
+        "destination_input": "Endereço de e-mail",
+        "add": "Adicionar",
+        "empty": "Nenhum ainda.",
+        "shared": "Compartilhado",
+        "shared_label": "Compartilhar {domain} com as contas",
+        "shared_hint": "Domínios compartilhados ficam disponíveis para todas as contas deste Worker.",
+        "destinations_description_account": "Caixas de e-mail para as quais seus aliases encaminham. As novas recebem um e-mail com um link para confirmá-las primeiro.",
+        "unconfirmed": "Não confirmado",
+        "resend": "Reenviar link",
+        "resent": "Um novo link de confirmação foi enviado para {email}",
+        "limits": "Sua conta pode ter até {aliases} aliases e {destinations} caixas de e-mail, e enviar {sends} mensagens por dia a partir dos aliases."
+    },
+    "account": {
+        "sign_in": "Entrar",
+        "sign_up": "Criar conta",
+        "email_label": "E-mail",
+        "email_invalid": "Informe o seu endereço de e-mail",
+        "password_label": "Senha",
+        "password_too_short": "Use pelo menos 8 caracteres",
+        "passkey": "Entrar com uma passkey",
+        "magic_link": "Enviar um link de acesso por e-mail",
+        "forgot_password": "Esqueceu a senha?",
+        "link_sent": "Se {email} tiver uma conta, um link já está a caminho.",
+        "sign_up_sent": "Quase pronto: abra o link que enviamos para {email} para confirmar o seu endereço.",
+        "verify_email_first": "Confirme o seu e-mail primeiro. Enviamos um novo link para {email}.",
+        "admin_token": "Entrar com o Token de admin",
+        "errors": {
+            "wrong_password": "E-mail ou senha incorretos",
+            "too_many": "Muitas tentativas. Tente de novo em um minuto.",
+            "link_invalid": "Este link é inválido, expirou ou já foi usado.",
+            "generic": "Algo deu errado: {error}"
+        },
+        "reset": {
+            "title": "Definir uma nova senha",
+            "password_label": "Nova senha",
+            "submit": "Salvar senha",
+            "success": "Senha alterada. Entre com ela agora."
+        },
+        "verify_email": {
+            "title": "Confirme o seu e-mail",
+            "description": "Alguém criou uma conta Mailflare com este endereço de e-mail. Só confirme se foi você agora: quem criou a conta poderá entrar nela.",
+            "submit": "Confirmar e entrar",
+            "success": "E-mail confirmado. Sua conta está pronta.",
+            "home": "Abrir o Mailflare"
+        },
+        "verify_destination": {
+            "title": "Confirme esta caixa de entrada",
+            "description": "Alguém adicionou esta caixa de entrada à conta Mailflare, para que os aliases possam encaminhar e-mails para ela. Só confirme se foi você.",
+            "submit": "Confirmar caixa de entrada",
+            "success": "Caixa de entrada confirmada. Os aliases já podem encaminhar e-mails para cá.",
+            "home": "Abrir o Mailflare"
+        },
+        "passkeys": {
+            "title": "Passkeys",
+            "description": "Conectado como {email}. Adicione uma passkey para entrar sem senha.",
+            "action": "Adicionar passkey",
+            "success": "Passkey adicionada"
+        },
+        "authorize": {
+            "title": "Conectar a extensão",
+            "description": "A extensão Mailflare quer usar a sua conta {email}. Ela poderá gerenciar seus aliases até você sair na extensão.",
+            "allow": "Conectar",
+            "deny": "Cancelar",
+            "sign_in_first": "Entre para conectar a extensão Mailflare.",
+            "invalid": "Este pedido de conexão é inválido. Comece de novo pela extensão.",
+            "unknown_app": "Este Worker não permite que esta extensão se conecte. O admin pode liberar builds de desenvolvimento com a configuração EXTENSION_IDS.",
+            "admin_token": "Você entrou com o Token de admin. Informe-o na extensão, ou saia daqui e entre com uma conta."
+        },
+        "page": {
+            "description": "Conectado como {email}.",
+            "passkeys_empty": "Nenhuma passkey ainda. Adicione uma para entrar sem senha.",
+            "passkey_unnamed": "Passkey adicionada em {date}",
+            "delete_passkey": "Remover passkey",
+            "passkey_removed": "Passkey removida",
+            "password_title": "Senha",
+            "current_password": "Senha atual",
+            "new_password": "Nova senha",
+            "change_password": "Alterar senha",
+            "password_changed": "Senha alterada. Seus outros dispositivos foram desconectados.",
+            "no_password": "Você entra com links e passkeys. Para usar também uma senha, defina uma com um link que enviamos por e-mail.",
+            "set_password": "Enviar um link por e-mail",
+            "set_password_sent": "Link enviado para {email}",
+            "sessions_title": "Dispositivos conectados",
+            "sessions_description": "Onde a sua conta está conectada, incluindo a extensão.",
+            "this_device": "Este dispositivo",
+            "unknown_device": "Dispositivo desconhecido",
+            "device_on": "no",
+            "signed_in_at": "Conectado em {date}",
+            "sign_out_device": "Desconectar",
+            "signed_out_device": "Dispositivo desconectado",
+            "sign_out_others": "Desconectar em todos os outros",
+            "signed_out_others": "Todos os outros dispositivos foram desconectados",
+            "delete_title": "Excluir conta",
+            "delete_description": "Exclui a sua conta com todos os aliases e caixas de entrada. E-mails para os seus aliases serão rejeitados. Isso não pode ser desfeito.",
+            "delete_password": "Senha, para confirmar",
+            "delete_action": "Excluir conta",
+            "delete_confirm_title": "Excluir a sua conta?",
+            "delete_confirm_description": "Seus aliases param de funcionar na hora, e isso não pode ser desfeito.",
+            "deleted": "Sua conta foi excluída"
+        }
+    },
+    "users": {
+        "title": "Contas",
+        "empty": "Nenhuma conta ainda.",
+        "admin": "Admin",
+        "suspended": "Suspensa",
+        "unverified": "E-mail não confirmado",
+        "make_admin": "Tornar admin",
+        "remove_admin": "Remover admin",
+        "suspend": "Suspender",
+        "unsuspend": "Reativar",
+        "you": "Você",
+        "error": "Não foi possível carregar as contas: {error}",
+        "description": "Pessoas com conta neste Worker. Suspender uma conta a desconecta em todos os lugares e interrompe os aliases dela."
+    },
+    "nav": {
+        "aliases": "Aliases",
+        "inboxes": "Caixas de entrada",
+        "account": "Conta",
+        "settings": "Configurações",
+        "admin": "Admin",
+        "domains": "Domínios",
+        "accounts": "Contas",
+        "pages": "Páginas",
+        "cloudflare": "Cloudflare Email Routing",
+        "tagline": "Aliases de e-mail nos seus próprios domínios",
+        "import": "Importar",
+        "api_keys": "Chaves de API"
+    },
+    "alias_details": {
+        "activity": "Atividade",
+        "forwarded": "Encaminhados",
+        "blocked": "Bloqueados",
+        "sent": "Enviados",
+        "last_mail": "Último e-mail",
+        "never": "Nunca",
+        "close": "Fechar",
+        "empty": "Selecione um alias para ver o que ele processou e para editá-lo."
+    },
+    "extension": {
+        "updated": "O Mailflare foi atualizado para a versão {version}",
+        "access": {
+            "title": "O Mailflare não consegue acessar a Cloudflare",
+            "description": "Entrar com um Token da API da Cloudflare precisa de acesso a api.cloudflare.com. Mailflare Workers funcionam sem isso.",
+            "denied": "O acesso não foi concedido. Permita aqui ou nas configurações de extensões do navegador.",
+            "allow": "Permitir acesso"
+        },
+        "quick_create_label": "Criar alias do MailFlare para este site"
+    },
+    "errors": {
+        "worker_https": "A URL do Worker precisa usar https",
+        "not_mailflare_worker": "Esta URL não é de um Mailflare Worker",
+        "unsupported_api_version": "Versão da API do Worker não suportada: {version}; atualize o app ou o Worker",
+        "unknown_cloudflare": "Erro desconhecido da API da Cloudflare",
+        "no_zones": "Nenhuma zona encontrada para este Token da API",
+        "no_session": "O Worker não retornou uma sessão",
+        "signin_cancelled": "O login foi cancelado",
+        "unknown_page": "Página desconhecida",
+        "not_allowed": "Não permitido",
+        "not_logged_in": "Você não está conectado",
+        "no_zone": "Nenhuma zona selecionada",
+        "manages_domains_elsewhere": "Este backend gerencia domínios em outro lugar",
+        "no_accounts": "Este backend não tem contas",
+        "no_api_keys": "Este backend não tem chaves de API"
+    },
+    "api_keys": {
+        "title": "Chaves de API",
+        "description": "Permita que gerenciadores de senha como o Bitwarden criem aliases enquanto você se cadastra em algum site. Uma chave só pode criar aliases, encaminhando para a caixa de entrada escolhida aqui.",
+        "create": "Criar chave",
+        "empty": "Nenhuma chave ainda.",
+        "error": "Não foi possível carregar as chaves: {error}",
+        "summary": "{start}… · para {destination} · {used}",
+        "last_used": "usada pela última vez em {date}",
+        "never_used": "nunca usada",
+        "delete": "Excluir",
+        "cancel": "Cancelar",
+        "delete_title": "Excluir esta chave?",
+        "delete_description": "Apps que usam “{name}” não poderão mais criar aliases. Os aliases existentes permanecem.",
+        "deleted": "Chave excluída",
+        "name": "Nome",
+        "name_hint": "Onde você a usa, para diferenciar as chaves.",
+        "domain": "Domínio padrão",
+        "domain_hint": "Para apps que não pedem um domínio. A configuração addy.io do Bitwarden tem o próprio.",
+        "domain_any": "Primeiro disponível",
+        "prefix_hint": "Nomeado a partir do site em que você está se cadastrando, quando o app informa qual é.",
+        "created_title": "Sua nova chave",
+        "created_warning": "Copie a chave agora. Ela não será mostrada de novo.",
+        "bitwarden_steps": "No Bitwarden, abra o gerador, escolha Username, depois Forwarded email alias, e informe:",
+        "bitwarden_service": "Serviço",
+        "bitwarden_domain": "Domínio de e-mail",
+        "bitwarden_token": "Token de acesso da API",
+        "bitwarden_url": "URL do servidor self-host",
+        "simplelogin_hint": "Apps que suportam SimpleLogin podem usar a mesma chave com a URL do servidor {url}.",
+        "copy": "Copiar {what}",
+        "copied": "Copiado",
+        "done": "Concluir"
+    }
+}
