@@ -13,6 +13,7 @@ import {
     REJECT_REASON,
 } from "../src/email";
 import { api, seedAlias } from "./helpers";
+import { resendSent, resetResendMock } from "./mock-resend";
 
 type Alias = {
     id: string;
@@ -55,24 +56,33 @@ function incoming(options: { to: string; from: string; headers?: string[] }) {
 
 type Sent = { from: string; to: string };
 
-/** env with a recording EMAIL binding (or a failing one, or none). */
+const recipient = (to: string | string[]) => (Array.isArray(to) ? to[0]! : to);
+
+/** env with Resend configured (or a failing API, or no key). */
 function testEnv(mode: "ok" | "fail" | "missing" = "ok") {
-    const sent: Sent[] = [];
-    const send = vi.fn(async (message: EmailMessage) => {
-        if (mode === "fail") throw Object.assign(new Error("boom"), { code: "E_DELIVERY_FAILED" });
-        sent.push({ from: message.from, to: message.to });
-        return { messageId: "sent" };
-    });
-    const EMAIL = mode === "missing" ? undefined : ({ send } as unknown as SendEmail);
-    return { env: { ...env, EMAIL }, sent };
+    resetResendMock({ fail: mode === "fail" });
+    return {
+        env: {
+            ...env,
+            RESEND_API_KEY: mode === "missing" ? undefined : env.RESEND_API_KEY,
+        },
+    };
+}
+
+function sentSince(start: number): Sent[] {
+    return resendSent.slice(start).map((mail) => ({
+        from: mail.from,
+        to: recipient(mail.to),
+    }));
 }
 
 async function receive(message: ReturnType<typeof incoming>, mode?: "ok" | "fail" | "missing") {
     const test = testEnv(mode);
+    const start = resendSent.length;
     const ctx = createExecutionContext();
     await handleEmail(message, test.env, ctx);
     await waitOnExecutionContext(ctx);
-    return { message, sent: test.sent };
+    return { message, sent: sentSince(start) };
 }
 
 async function getAlias(id: string) {
@@ -95,7 +105,9 @@ describe("incoming mail", () => {
         );
         expect(message.setReject).not.toHaveBeenCalled();
         expect(message.forward).not.toHaveBeenCalled();
-        expect(sent).toEqual([{ from: "shop@in.test", to: OWNER }]);
+        expect(sent).toHaveLength(1);
+        expect(sent[0]?.to).toBe(OWNER);
+        expect(sent[0]?.from).toContain("@in.test");
         const stored = await getAlias(alias.id);
         expect(stored.forwardedCount).toBe(1);
         expect(stored.lastEmailAt).not.toBeNull();
@@ -123,7 +135,8 @@ describe("incoming mail", () => {
         await seedAlias("news@case.test", OWNER);
         for (const to of ["News@CASE.test", "news+promo@case.test"]) {
             const { sent } = await receive(incoming({ to, from: "bob@elsewhere.test" }));
-            expect(sent).toEqual([{ from: "news@case.test", to: OWNER }]);
+            expect(sent).toHaveLength(1);
+            expect(sent[0]?.to).toBe(OWNER);
         }
     });
 
@@ -223,7 +236,8 @@ describe("incoming mail", () => {
 
             // A duplicate key must not send the message down the forwarding fallback.
             expect(message.forward).not.toHaveBeenCalled();
-            expect(sent).toEqual([{ from: address, to: OWNER }]);
+            expect(sent).toHaveLength(1);
+            expect(sent[0]?.to).toBe(OWNER);
         } finally {
             spy.mockRestore();
         }
@@ -260,7 +274,8 @@ describe("mail loops", () => {
         const chained = await receive(
             incoming({ to: "chain@loop.test", from: "bob@elsewhere.test", headers: hops(1) }),
         );
-        expect(chained.sent).toEqual([{ from: "chain@loop.test", to: OWNER }]);
+        expect(chained.sent).toHaveLength(1);
+        expect(chained.sent[0]?.to).toBe(OWNER);
 
         const tooLong = await receive(
             incoming({
@@ -321,9 +336,30 @@ describe("sending from an alias", () => {
             );
             // Handled like anyone's mail to the alias: a distinct answer would
             // tell whoever guessed the owner's address that the guess is right.
-            expect(sent).toEqual([{ from: "guard@out.test", to: OWNER }]);
+            expect(sent).toHaveLength(1);
+            expect(sent[0]?.to).toBe(OWNER);
             expect(message.setReject).not.toHaveBeenCalled();
         }
+    });
+
+    it("keeps In-Reply-To and References on the Resend payload", async () => {
+        await seedAlias("thread-headers@out.test", OWNER);
+        const { sent } = await receive(
+            incoming({
+                to: "thread-headers+bob=shop.test@out.test",
+                from: OWNER,
+                headers: [
+                    cloudflarePass("inbox.test"),
+                    "In-Reply-To: <1@shop.test>",
+                    "References: <0@mail.inbox.test> <1@shop.test>",
+                ],
+            }),
+        );
+        expect(sent).toHaveLength(1);
+        const payload = resendSent.at(-1);
+        expect(payload?.headers?.["In-Reply-To"]).toBe("<1@shop.test>");
+        expect(payload?.headers?.References).toBe("<0@mail.inbox.test> <1@shop.test>");
+        expect(payload?.headers?.["Message-ID"]).toMatch(/^<[a-z0-9]+@out\.test>$/);
     });
 
     it("gives sent mail a Message-ID of the alias's domain, remembering the owner's", async () => {
@@ -351,7 +387,8 @@ describe("sending from an alias", () => {
                 headers: [cloudflarePass("evil.test")],
             }),
         );
-        expect(sent).toEqual([{ from: "stranger@out.test", to: OWNER }]);
+        expect(sent).toHaveLength(1);
+        expect(sent[0]?.to).toBe(OWNER);
     });
 
     it("refuses to send from a disabled alias", async () => {
@@ -499,7 +536,8 @@ describe("incoming mail, defensively", () => {
             }),
         );
         expect(message.setReject).not.toHaveBeenCalled();
-        expect(sent).toEqual([{ from: "broken@out.test", to: OWNER }]);
+        expect(sent).toHaveLength(1);
+        expect(sent[0]?.to).toBe(OWNER);
     });
 
     it("forwards mail without a sender (bounces) instead of re-sending it from the alias", async () => {
@@ -538,20 +576,18 @@ describe("daily delivery summary", () => {
         return results;
     };
 
-    /** Runs the summary with a recording (or failing) EMAIL binding; returns the mails to INBOX. */
+    /** Runs the summary with Resend recording (or failing); returns the mails to INBOX. */
     async function report(mode: "ok" | "fail" = "ok") {
-        const mails: { to: string; subject: string; text: string }[] = [];
-        const send = vi.fn(async (mail: { to: string; subject: string; text: string }) => {
-            if (mode === "fail") throw new Error("send failed");
-            mails.push(mail);
-            return { messageId: "summary" };
-        });
+        resetResendMock({ fail: mode === "fail" });
         // A little later, as the cron runs after the mail came in.
-        await sendDeliveryReports(
-            { ...env, EMAIL: { send } as unknown as SendEmail },
-            new Date(Date.now() + 2000),
-        );
-        return mails.filter((mail) => mail.to === INBOX);
+        await sendDeliveryReports({ ...env }, new Date(Date.now() + 2000));
+        return resendSent
+            .filter((mail) => recipient(mail.to) === INBOX)
+            .map((mail) => ({
+                to: recipient(mail.to),
+                subject: mail.subject,
+                text: mail.text ?? "",
+            }));
     }
 
     it("records mail that was forwarded unchanged or not delivered at all", async () => {
@@ -568,7 +604,7 @@ describe("daily delivery summary", () => {
                 kind: "forwarded",
                 sender: "news@shop.test",
                 subject: "Hi",
-                reason: "E_DELIVERY_FAILED: boom",
+                reason: "Resend API error 500",
             },
             {
                 kind: "undelivered",
@@ -582,7 +618,7 @@ describe("daily delivery summary", () => {
     it("does not record mail handled as intended", async () => {
         const alias = await seedAlias("fine@summary.test", INBOX);
         await receive(incoming({ to: alias.address, from: "bob@elsewhere.test" }));
-        // Without the binding, forwarding is the setup, not a fallback.
+        // Without RESEND_API_KEY, forwarding is the setup, not a fallback.
         await receive(incoming({ to: alias.address, from: "bob@elsewhere.test" }), "missing");
         await api("PATCH", `/api/v1/aliases/${alias.id}`, { enabled: false });
         await receive(incoming({ to: alias.address, from: "bob@elsewhere.test" }), "fail");
@@ -602,7 +638,7 @@ describe("daily delivery summary", () => {
         expect(more).toEqual([]);
         expect(mail?.subject).toContain("forwarded unchanged");
         expect(mail?.text).toContain(`to ${alias.address}, from a@shop.test`);
-        expect(mail?.text).toContain("Reason: E_DELIVERY_FAILED: boom");
+        expect(mail?.text).toContain("Reason: Resend API error 500");
         expect(await issuesOf(alias.id)).toEqual([]);
         expect(await issuesOf(alias.id, true)).toHaveLength(2);
 

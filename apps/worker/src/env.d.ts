@@ -6,11 +6,12 @@ declare namespace Cloudflare {
         /** Signs account sessions. Without it, accounts are unavailable. */
         AUTH_SECRET?: string;
         /**
-         * Email Service binding for re-sending incoming mail, sending from
-         * aliases and account emails. Optional: without it, mail is forwarded
-         * unchanged and accounts cannot verify their email.
+         * Email Service binding kept for Wrangler config compatibility.
+         * Outbound mail uses RESEND_API_KEY instead.
          */
         EMAIL?: SendEmail;
+        /** Resend API key for re-sending incoming mail, sending from aliases and account emails. */
+        RESEND_API_KEY?: string;
         /** "true" lets anyone create an account. */
         PUBLIC_SIGNUPS?: string;
         /** Comma-separated emails that get the admin role (and may always sign up). */

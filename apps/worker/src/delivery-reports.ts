@@ -14,6 +14,7 @@ import { and, eq, isNull, lt, sql } from "drizzle-orm";
 import { createDb, type Db, schema } from "./db";
 import { sendAccountEmail } from "./mailer";
 import { decodeWords, getHeader, parseAddressList, type ParsedMessage } from "./mime";
+import { canSendMail } from "./resend";
 
 export type IssueKind = "forwarded" | "undelivered";
 
@@ -21,7 +22,7 @@ export type IssueKind = "forwarded" | "undelivered";
 export const LISTED_PER_KIND = 20;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
-/** How long issues are kept, reported or not (without the EMAIL binding they never are). */
+/** How long issues are kept, reported or not (without RESEND_API_KEY they never are). */
 export const ISSUE_RETENTION_MS = 30 * DAY_MS;
 
 /** One line of untrusted header text, at most `max` characters. */
@@ -156,8 +157,8 @@ export async function sendDeliveryReports(env: Env, now = new Date()) {
         ORDER BY destination, createdAt DESC
     `);
     if (rows.length === 0) return;
-    if (!env.EMAIL) {
-        console.warn("Delivery issues to report, but the EMAIL binding is not set up");
+    if (!canSendMail(env)) {
+        console.warn("Delivery issues to report, but RESEND_API_KEY is not set up");
         return;
     }
 

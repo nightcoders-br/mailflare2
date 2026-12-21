@@ -48,7 +48,7 @@ pnpm exec wrangler secret put ADMIN_TOKEN # paste your random string
 
 This needs Node.js 22.12 or newer and [pnpm](https://pnpm.io). The Worker also runs a daily
 cleanup of expired sign-in links and sessions (a cron trigger). At the same time, if it can send
-email (the `EMAIL` binding), it mails each inbox a summary of messages that were forwarded unchanged or not delivered since the last one, if
+email (`RESEND_API_KEY`), it mails each inbox a summary of messages that were forwarded unchanged or not delivered since the last one, if
 there were any.
 
 ```bash
@@ -107,8 +107,8 @@ domains you share, forwarding to inboxes they confirm by email.
    address, and `PUBLIC_SIGNUPS` to `true` if anyone may sign up. The
    [Worker's README](../../apps/worker/README.md#settings) lists all settings, including
    per-account limits.
-3. Your domain needs Cloudflare Email Sending (Workers Paid plan) for the Worker to mail sign-in
-   links and confirmations.
+3. Set `RESEND_API_KEY` (`pnpm exec wrangler secret put RESEND_API_KEY`) and verify the sending
+   domain in Resend so the Worker can mail sign-in links and confirmations.
 4. Sign in to the app the Worker serves with your `ADMIN_EMAILS` address: **Email me a sign-in
    link** (**Create account** only appears when `PUBLIC_SIGNUPS` is `true`). The account becomes
    an admin once its email is confirmed. Under **Admin** → **Domains**, turn on **Shared** for the

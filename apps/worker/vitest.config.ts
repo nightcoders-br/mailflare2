@@ -20,6 +20,7 @@ export default defineConfig(async () => {
                         PUBLIC_SIGNUPS: "true",
                         ADMIN_EMAILS: "boss@admin.test",
                         MAIL_FROM: "Mailflare <accounts@mail.test>",
+                        RESEND_API_KEY: "re_test_key",
                         MAX_ALIASES_PER_USER: "3",
                         MAX_SENDS_PER_DAY: "2",
                         TEST_MIGRATIONS: migrations,
@@ -28,7 +29,7 @@ export default defineConfig(async () => {
             }),
         ],
         test: {
-            setupFiles: ["./test/apply-migrations.ts"],
+            setupFiles: ["./test/apply-migrations.ts", "./test/mock-resend.ts"],
         },
     };
 });

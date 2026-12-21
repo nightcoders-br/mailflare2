@@ -1,26 +1,20 @@
 // Incoming mail: the Worker is the catch-all target of every configured domain.
 //
 // - Mail for an alias is re-sent to its destination, with senders rewritten to
-//   reverse addresses so replies go out through the alias. Without the
-//   send_email binding (or if sending fails), it is forwarded unchanged.
+//   reverse addresses so replies go out through the alias. Without
+//   RESEND_API_KEY (or if sending fails), it is forwarded unchanged.
 // - Mail from the alias owner to a reverse address is sent to that contact,
 //   from the alias. Accounts without the admin role may only send to the
 //   alias's contacts (people who mailed it), within a daily limit.
 
-import { EmailMessage } from "cloudflare:email";
 import { and, eq, inArray, sql } from "drizzle-orm";
 
 import { normalizeAddress, splitAddress } from "./addresses";
 import { authenticatedFromDomain, checkSender } from "./auth";
 import { createDb, type Db, schema } from "./db";
 import { recordIssue } from "./delivery-reports";
-import {
-    getHeaders,
-    parseAddressList,
-    type ParsedMessage,
-    parseMessage,
-    serializeMessage,
-} from "./mime";
+import { getHeaders, parseAddressList, type ParsedMessage, parseMessage } from "./mime";
+import { canSendMail, sendRewrittenMail } from "./resend";
 import {
     KEY_LENGTH,
     keyedReverseAddress,
@@ -265,11 +259,6 @@ async function withinDailyLimit(env: Env, db: Db, userId: string): Promise<boole
     return (usage?.count ?? 0) <= getSettings(env).limits.sendsPerDay;
 }
 
-/** EmailMessage takes a string or a stream; a stream keeps 8-bit bodies intact. */
-function mime(bytes: Uint8Array): ReadableStream {
-    return new Response(bytes).body!;
-}
-
 /** "E_CODE: message", e.g. "E_VALIDATION_ERROR: bare CR in email content". */
 function errorCode(error: unknown) {
     const message = error instanceof Error ? error.message : String(error);
@@ -289,7 +278,7 @@ async function deliverToOwner(
     const destination = alias.destination.email;
     // Bounces and other mail without a sender are forwarded as they are: re-sent
     // from the alias, a bounce about them could come back and go round again.
-    if (env.EMAIL && message.from) {
+    if (canSendMail(env) && message.from) {
         try {
             const contacts = correspondents(parsed.headers, message.from)
                 .filter((address) => address !== alias.address)
@@ -314,9 +303,7 @@ async function deliverToOwner(
                 },
                 messageIds: await messageIdMap(db, alias.id, referencedIds(parsed.headers), "id"),
             });
-            await env.EMAIL.send(
-                new EmailMessage(alias.address, destination, mime(serializeMessage(rewritten))),
-            );
+            await sendRewrittenMail(env, destination, rewritten);
             return;
         } catch (error) {
             // Still deliver, just without reply-through-alias.
@@ -338,7 +325,7 @@ async function sendAsAlias(
     parsed: ParsedMessage,
     target: ReverseTarget,
 ): Promise<boolean> {
-    if (!env.EMAIL) {
+    if (!canSendMail(env)) {
         message.setReject("Sending from aliases is not set up on this Mailflare Worker");
         return false;
     }
@@ -369,9 +356,7 @@ async function sendAsAlias(
         messageIds: await messageIdMap(db, alias.id, referencedIds(parsed.headers), "original"),
     });
     try {
-        await env.EMAIL.send(
-            new EmailMessage(alias.address, contact, mime(serializeMessage(rewritten))),
-        );
+        await sendRewrittenMail(env, contact, rewritten);
         // So the contact's replies thread with the owner's message again.
         const [original] = messageIdsIn(getHeaders(parsed.headers, "Message-ID").join(" "));
         if (original) {

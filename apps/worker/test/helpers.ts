@@ -2,23 +2,26 @@ import { createExecutionContext, waitOnExecutionContext } from "cloudflare:test"
 import { env } from "cloudflare:workers";
 
 import { app } from "../src/api";
+import { resendSent, type ResendPayload } from "./mock-resend";
 
 export const TOKEN = "test-admin-token";
 
 export type SentMail = { from: unknown; to: unknown; subject: string; text: string };
 
-/** Account emails the Worker sent during the tests, oldest first. */
-export const outbox: SentMail[] = [];
+const recipient = (to: ResendPayload["to"]) => (Array.isArray(to) ? to[0] : to);
 
-const recordingEmail = {
-    send: async (message: SentMail) => {
-        outbox.push(message);
-        return { messageId: "test" };
-    },
-} as unknown as SendEmail;
+const asSentMail = (mail: ResendPayload): SentMail => ({
+    from: mail.from,
+    to: recipient(mail.to),
+    subject: mail.subject,
+    text: mail.text ?? "",
+});
 
 /** The newest email sent to this address, if any. */
-export const lastMailTo = (address: string) => outbox.findLast((mail) => mail.to === address);
+export const lastMailTo = (address: string) => {
+    const recorded = resendSent.findLast((mail) => recipient(mail.to) === address);
+    return recorded ? asSentMail(recorded) : undefined;
+};
 
 /** The first link in an email. */
 export const linkIn = (mail: SentMail | undefined) => {
@@ -31,7 +34,7 @@ const randomIp = () => Array.from(crypto.getRandomValues(new Uint8Array(4))).joi
 
 type Options = { env?: Partial<Env>; headers?: Record<string, string> };
 
-/** Calls the Worker over HTTP, with emails going to `outbox`. */
+/** Calls the Worker over HTTP, with emails going to the Resend mock. */
 export async function request(method: string, path: string, body?: unknown, options?: Options) {
     const headers = new Headers(options?.headers);
     if (body !== undefined) headers.set("Content-Type", "application/json");
@@ -46,7 +49,7 @@ export async function request(method: string, path: string, body?: unknown, opti
             body: body === undefined ? undefined : JSON.stringify(body),
             redirect: "manual",
         }),
-        { ...env, EMAIL: recordingEmail, ...options?.env },
+        { ...env, ...options?.env },
         ctx,
     );
     await waitOnExecutionContext(ctx);

@@ -31,7 +31,7 @@ export async function cleanup(env: Env, now = new Date()) {
         db
             .delete(schema.messageIds)
             .where(lt(schema.messageIds.createdAt, new Date(now.getTime() - 365 * DAY_MS))),
-        // Reported in the daily summary long since (or never, without the EMAIL binding).
+        // Reported in the daily summary long since (or never, without RESEND_API_KEY).
         db
             .delete(schema.deliveryIssues)
             .where(

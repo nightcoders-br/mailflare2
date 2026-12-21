@@ -16,7 +16,7 @@ services.
 
 Yes. MailFlare is free and open source. Cloudflare Email Routing is free too, and so is a
 [Mailflare Worker](../guides/worker-mode.md) within the Workers Free plan's daily limits. Replying
-from aliases and accounts' inboxes need Cloudflare Email Sending (Workers Paid plan).
+from aliases and accounts' inboxes need a Resend API key (`RESEND_API_KEY`) and a domain verified in Resend.
 
 ### Where is my data stored?
 

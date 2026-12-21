@@ -2,3 +2,5 @@
 ADMIN_TOKEN=change-me
 # Signs account sessions (use a different long random string).
 AUTH_SECRET=change-me-too
+# Resend API key for outbound mail (aliases, replies, account emails).
+RESEND_API_KEY=re_change-me
